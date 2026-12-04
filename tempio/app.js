@@ -15,10 +15,17 @@ const att = (title, o = {}) => ({
   audio: o.audio || '', link: o.link || ''
 });
 const pranayama = () => att('Pranayama a narici alternate', { minutes: 5 });
+const acquaLuce = () => att('Idratati ed esci al sole', { id: 'acqua', note: 'Siamo fatti di acqua e luce.' });
+
+/* Novità aggiunte dopo la prima versione: entrano anche nelle routine già salvate sul telefono, una volta sola. */
+const MIGRATIONS = [
+  { id: 'acqua', run: s => { const m = s.routines.find(r => r.id === 'mattina'); if (m && !m.items.some(x => x.id === 'acqua')) m.items.unshift(acquaLuce()); } }
+];
 
 function defaultRoutines() {
   return [
     { id: 'mattina', name: 'Mattina', items: [
+      acquaLuce(),
       cap('tempio', 'Il risveglio', 'Caro guerriero in me, andiamo nel tempio per il risveglio del guerriero.'),
       cap('mente', 'Mente', 'Centratura della Mente.'),
       att('Yogananda', { note: 'Esercizio delle 20 parti del corpo' }),
@@ -61,9 +68,15 @@ let S = load();
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && s.routines) return Object.assign({ hist: {}, prog: {} }, s);
+    if (s && s.routines) {
+      const st = Object.assign({ hist: {}, prog: {}, mig: [] }, s);
+      let changed = false;
+      for (const m of MIGRATIONS) if (!st.mig.includes(m.id)) { m.run(st); st.mig.push(m.id); changed = true; }
+      if (changed) { st.prog = {}; localStorage.setItem(KEY, JSON.stringify(st)); }
+      return st;
+    }
   } catch (e) { /* dati rovinati: si riparte */ }
-  return { routines: defaultRoutines(), hist: {}, prog: {} };
+  return { routines: defaultRoutines(), hist: {}, prog: {}, mig: MIGRATIONS.map(m => m.id) };
 }
 function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
 const routine = id => S.routines.find(r => r.id === id);

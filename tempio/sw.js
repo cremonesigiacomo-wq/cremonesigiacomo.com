@@ -1,6 +1,6 @@
 // Tiene una copia dell'app sul telefono, così funziona anche offline.
 // Risponde subito con la copia salvata e, se c'è rete, la aggiorna per la volta successiva.
-const V = 'tempio-v1';
+const V = 'tempio-v2';
 const FILES = ['./', './index.html', './style.css', './app.js', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
