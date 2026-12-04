@@ -26,6 +26,10 @@ const MIGRATIONS = [
       const it = r && r.items.find(x => x.type === 'attivita' && x.title === title);
       if (it && !it.audio) it.audio = 'file';
     }
+  } },
+  // Il pomeriggio del 4 dicembre 2026 era stato segnato per sbaglio.
+  { id: 'annulla-pomeriggio-2026-12-04', run: s => {
+    if (s.hist.pomeriggio) s.hist.pomeriggio = s.hist.pomeriggio.filter(d => d !== '2026-12-04');
   } }
 ];
 
@@ -452,7 +456,8 @@ function editHTML() {
     '<div class="tabs">' + tabs + '</div><div class="items">' + items + '</div>' +
     '<div class="addrow"><button data-add="attivita">+ Attività</button><button data-add="capitolo">+ Capitolo</button></div>' +
     '<p class="hint">Le modifiche si salvano da sole, sul telefono.<br>I capitoli sono le schermate con il disegno e la frase.</p>' +
-    '<div class="edit-foot"><button class="link" data-act="testgong">🔔 Prova il gong</button><button class="link" data-act="reset">Ripristina questa routine com\'era all\'inizio</button></div>';
+    '<div class="edit-foot">' + (doneToday(r.id) ? '<button class="link" data-act="undo">↩ Segna “' + esc(r.name) + '” come non fatta oggi</button>' : '') +
+    '<button class="link" data-act="testgong">🔔 Prova il gong</button><button class="link" data-act="reset">Ripristina questa routine com\'era all\'inizio</button></div>';
 }
 
 function editField(el) {
@@ -488,6 +493,12 @@ document.addEventListener('click', e => {
   if (act === 'prev') return setStep(VIEW.i - 1);
   if (act === 'tstart') return timerToggle();
   if (act === 'treset') return resetTimer();
+  if (act === 'undo') {
+    const k = dayKey();
+    S.hist[VIEW.rid] = (S.hist[VIEW.rid] || []).filter(d => d !== k);
+    save(); render();
+    return;
+  }
   if (act === 'testgong') { gong(audioCtx().currentTime); return; }
   if (act === 'reset') {
     if (confirm('Rimettere questa routine com\'era all\'inizio? Le tue modifiche a questa routine si perdono.')) {
