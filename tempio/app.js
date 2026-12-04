@@ -19,7 +19,14 @@ const acquaLuce = () => att('Idratati ed esci al sole', { id: 'acqua', note: 'Si
 
 /* Novità aggiunte dopo la prima versione: entrano anche nelle routine già salvate sul telefono, una volta sola. */
 const MIGRATIONS = [
-  { id: 'acqua', run: s => { const m = s.routines.find(r => r.id === 'mattina'); if (m && !m.items.some(x => x.id === 'acqua')) m.items.unshift(acquaLuce()); } }
+  { id: 'acqua', run: s => { const m = s.routines.find(r => r.id === 'mattina'); if (m && !m.items.some(x => x.id === 'acqua')) m.items.unshift(acquaLuce()); } },
+  { id: 'audio-meditazioni', run: s => {
+    for (const [rid, title] of [['mattina', 'Meditazione Hong So'], ['sera', 'Meditazione']]) {
+      const r = s.routines.find(x => x.id === rid);
+      const it = r && r.items.find(x => x.type === 'attivita' && x.title === title);
+      if (it && !it.audio) it.audio = 'file';
+    }
+  } }
 ];
 
 function defaultRoutines() {
@@ -33,7 +40,7 @@ function defaultRoutines() {
       att('EFT'),
       pranayama(),
       cap('spirito', 'Spirito', SPIRITO),
-      att('Meditazione Hong So', { minutes: 25, gongs: [0, 5, 20, 25] }),
+      att('Meditazione Hong So', { id: 'hongso', minutes: 25, gongs: [0, 5, 20, 25], audio: 'file' }),
       cap('anima', 'Anima', ANIMA),
       att('Nutrire i tuoi demoni'),
       att('Write to Think'),
@@ -48,7 +55,7 @@ function defaultRoutines() {
       att('Asana e shaking'),
       pranayama(),
       cap('spirito', 'Spirito', SPIRITO),
-      att('Meditazione', { minutes: 20 }),
+      att('Meditazione', { id: 'medsera', minutes: 20, audio: 'file' }),
       att('Mantra tibetano', { id: 'mantra', note: 'Pulitura', audio: 'file' }),
       cap('anima', 'Anima', ANIMA),
       att('Pianifica il domani')
@@ -315,7 +322,7 @@ async function fillAudio(it) {
     const url = URL.createObjectURL(new Blob([rec.data], { type: rec.type || 'audio/mpeg' }));
     box.innerHTML = '<div class="aname">♪ ' + esc(rec.name) + '</div><audio controls preload="metadata" src="' + url + '"></audio><div class="row">' + pick('Cambia audio') + '</div>';
   } else {
-    box.innerHTML = '<div class="aname">Nessun audio ancora. Sceglilo una volta dall\'app File: poi resta salvato qui, anche offline.</div><div class="row">' + pick('Scegli audio') + '</div>';
+    box.innerHTML = '<div class="aname">Nessun audio. Se vuoi, sceglilo una volta dall\'app File: poi resta salvato qui, anche offline.</div><div class="row">' + pick('Scegli audio') + '</div>';
   }
 }
 async function saveAudio(id, file) {
